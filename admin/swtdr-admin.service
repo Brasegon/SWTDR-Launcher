@@ -1,0 +1,19 @@
+# Service systemd de l'administration de la distribution.
+# Adapte User, les chemins et celui de node (`which node`), puis :
+#   sudo cp swtdr-admin.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now swtdr-admin
+[Unit]
+Description=SWTDR - administration de la distribution du launcher
+After=network.target
+
+[Service]
+Type=simple
+User=brangers
+WorkingDirectory=/home/brangers/swtdr-launcher/admin
+Environment=DISTRIBUTION_DIR=/home/brangers/swtdr/distribution
+Environment=PORT=3100
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

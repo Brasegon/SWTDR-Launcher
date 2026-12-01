@@ -13,10 +13,10 @@
  */
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-const RESERVED = new Set(['pack.json', 'manifest.json'])
+const RESERVED = new Set(['pack.json', 'manifest.json', 'manifest.json.tmp'])
 const DEFAULT_IGNORE = ['**/.DS_Store', '**/Thumbs.db', '**/desktop.ini', '**/.gitkeep', '.git/**']
 
 function fail(message) {
@@ -120,7 +120,10 @@ const manifest = {
   generatedAt: new Date().toISOString(),
   files
 }
-await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+// Écriture atomique : un joueur ne télécharge jamais un manifest à moitié écrit.
+const manifestPath = join(dir, 'manifest.json')
+await writeFile(`${manifestPath}.tmp`, `${JSON.stringify(manifest, null, 2)}\n`)
+await rename(`${manifestPath}.tmp`, manifestPath)
 
 const byFolder = new Map()
 for (const file of files) {

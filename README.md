@@ -102,6 +102,80 @@ Puis, dans un autre terminal :
 $env:LAUNCHER_MANIFEST_URL = "http://localhost:8080/manifest.json"; npm run dev
 ```
 
+## Publier depuis le navigateur (serveur d'administration)
+
+Le dossier [`admin/`](admin) contient un petit serveur Node à installer sur la machine qui héberge la
+distribution. Depuis une page web protégée par mot de passe, tu y déposes un zip de ressources :
+
+1. le zip est extrait dans un dossier temporaire (chemins dangereux refusés, `__MACOSX` ignoré, un
+   dossier englobant éventuel retiré) ;
+2. le manifest est généré **avant** la mise en ligne : en cas d'erreur, rien ne change ;
+3. la nouvelle version remplace l'ancienne d'un coup, et l'ancienne est sauvegardée (3 dernières dans
+   `distribution-backups/`) ;
+4. tout s'affiche en temps réel dans le journal de la page.
+
+Deux modes : **Remplacer** (le zip devient la distribution complète ; `pack.json` et `launcher/` sont
+gardés s'ils n'y sont pas) ou **Fusionner** (ajoute ou remplace des fichiers sans rien supprimer). Le
+bouton **Régénérer** reconstruit le manifest après une modification faite à la main.
+
+### Installation sur le serveur
+
+```bash
+git clone https://github.com/Brasegon/SWTDR-Launcher.git ~/swtdr-launcher
+cd ~/swtdr-launcher/admin && npm install --omit=dev
+DISTRIBUTION_DIR=/home/brangers/swtdr/distribution node server.mjs
+```
+
+Pour le lancer en permanence, adapte et installe [`admin/swtdr-admin.service`](admin/swtdr-admin.service)
+(`sudo systemctl enable --now swtdr-admin`).
+
+| Variable | Par défaut | Rôle |
+| --- | --- | --- |
+| `DISTRIBUTION_DIR` | `../distribution` | Dossier publié par Apache. |
+| `PORT` / `HOST` | `3100` / `127.0.0.1` | Écoute locale uniquement : Apache fait l'intermédiaire. |
+| `BACKUP_COUNT` | `3` | Nombre de versions précédentes gardées. |
+| `MAX_UPLOAD_MB` / `MAX_EXTRACTED_MB` | `2048` / `8192` | Tailles maximales du zip et de son contenu. |
+| `MANIFEST_SCRIPT` | `../tools/generate-manifest.mjs` | Générateur de manifest. |
+
+### Accès protégé par Apache
+
+Crée le mot de passe (paquet `apache2-utils`) :
+
+```bash
+sudo htpasswd -c /etc/apache2/.htpasswd/swtdr-admin brangers
+```
+
+Puis, dans le `VirtualHost *:443`, **avant** les lignes `ProxyPass /swtdr !` et `ProxyPass /` :
+
+```apache
+    # Administration de la distribution : outil Node local, protégé par mot de passe
+    <Location /swtdr-admin>
+        AuthType Basic
+        AuthName "SWTDR - administration"
+        AuthUserFile /etc/apache2/.htpasswd/swtdr-admin
+        Require valid-user
+        LimitRequestBody 2147483648
+    </Location>
+    ProxyPass        /swtdr-admin/ http://127.0.0.1:3100/ flushpackets=on
+    ProxyPass        /swtdr-admin !
+    RedirectMatch    ^/swtdr-admin$ /swtdr-admin/
+    ProxyPassReverse /swtdr-admin/ http://127.0.0.1:3100/
+```
+
+Recharge Apache (`sudo apachectl configtest && sudo systemctl reload apache2`) et ouvre
+`https://mmo.brangers.eu/swtdr-admin/`. `flushpackets=on` fait arriver le journal sans délai, et
+`LimitRequestBody` relève la limite d'envoi d'Apache (1 Go par défaut) à 2 Go. Le serveur refuse en
+plus toute requête venant d'un autre site (CSRF), puisque le navigateur renvoie le mot de passe
+automatiquement.
+
+**Revenir à une version précédente :** remplace le dossier de distribution par une sauvegarde, puis
+clique sur Régénérer.
+
+```bash
+cd /home/brangers/swtdr
+mv distribution distribution-cassee && mv distribution-backups/distribution-<date> distribution
+```
+
 ## Côté joueur
 
 Par défaut, tout est installé dans `%APPDATA%\.swtdr`. Le joueur peut choisir un autre dossier dans
@@ -221,6 +295,7 @@ Variables d'environnement utiles pour les tests :
 ```
 launcher.config.json         Configuration (nom, URL du manifest, connexion Microsoft)
 distribution/pack.json       Description du serveur pour le générateur de manifest
+admin/                       Serveur d'administration (envoi du zip, manifest, journal en direct)
 tools/
   generate-manifest.mjs      Génère manifest.json (sans dépendance)
   serve-distribution.mjs     Serveur HTTP de test

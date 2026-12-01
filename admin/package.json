@@ -1,0 +1,17 @@
+{
+  "name": "swtdr-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Administration de la distribution du launcher : envoi d'un zip de ressources et génération du manifest",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
+  }
+}
