@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# Contenu de distribution (mods, configs…) : seul pack.json est versionné
+distribution/*
+!distribution/pack.json

@@ -1,0 +1,31 @@
+appId: com.swtdr.launcher
+productName: SWTDR Launcher
+directories:
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+win:
+  executableName: swtdr-launcher
+  target:
+    - nsis
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+mac:
+  target:
+    - dmg
+  artifactName: ${name}-${version}.${ext}
+linux:
+  target:
+    - AppImage
+  artifactName: ${name}-${version}.${ext}
+  category: Game
+npmRebuild: false
+# Mises à jour automatiques : déposer latest.yml, l'installeur et son .blockmap à cette adresse.
+publish:
+  provider: generic
+  url: https://mmo.brangers.eu/swtdr/launcher/

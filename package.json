@@ -1,0 +1,38 @@
+{
+  "name": "swtdr-launcher",
+  "productName": "SWTDR Launcher",
+  "version": "0.1.0",
+  "description": "Launcher Minecraft NeoForge pour le serveur SWTDR",
+  "author": "SWTDR",
+  "private": true,
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "npm run typecheck && electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
+    "manifest": "node tools/generate-manifest.mjs",
+    "dev:launch": "tsx tools/dev-launch.ts",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "serve:distribution": "node tools/serve-distribution.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "fflate": "^0.8.3"
+  }
+}

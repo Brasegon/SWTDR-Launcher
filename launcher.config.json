@@ -1,0 +1,9 @@
+{
+  "name": "SWTDR",
+  "manifestUrl": "https://mmo.brangers.eu/swtdr/manifest.json",
+  "gameDirectoryName": ".swtdr",
+  "microsoft": {
+    "clientId": "00000000402b5328",
+    "redirectUri": "https://login.live.com/oauth20_desktop.srf"
+  }
+}
