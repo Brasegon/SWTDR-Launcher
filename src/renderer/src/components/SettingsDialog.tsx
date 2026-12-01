@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type {
   AfterLaunchAction,
   InstallDirectoryChange,
@@ -206,6 +206,11 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
                 max={info.maxMemoryMb}
                 step={512}
                 value={settings.memoryMb}
+                style={
+                  {
+                    '--fill': `${((settings.memoryMb - 1024) / Math.max(1, info.maxMemoryMb - 1024)) * 100}%`
+                  } as CSSProperties
+                }
                 onChange={(e) => changeMemory(Number(e.target.value))}
               />
               <p className="field-hint">

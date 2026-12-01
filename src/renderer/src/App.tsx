@@ -6,6 +6,19 @@ import { LoginView } from './components/LoginView'
 import { TitleBar } from './components/TitleBar'
 import { UpdateBanner } from './components/UpdateBanner'
 
+/** Décor spatial : nébuleuse, étoiles, planète et anneau, lignes de balayage holographiques. */
+function Backdrop() {
+  return (
+    <div className="backdrop" aria-hidden="true">
+      <div className="backdrop-stars" />
+      <div className="backdrop-stars backdrop-stars-far" />
+      <div className="backdrop-planet" />
+      <div className="backdrop-ring" />
+      <div className="backdrop-scanlines" />
+    </div>
+  )
+}
+
 export function App() {
   const [info, setInfo] = useState<LauncherInfo | null>(null)
   /** `undefined` tant que le compte n'est pas chargé. */
@@ -63,7 +76,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="backdrop" aria-hidden="true" />
+      <Backdrop />
       <TitleBar title={`${info?.name ?? ''} Launcher`.trim()} />
       <main className="app-body">
         {/* Dans le même plan que les fenêtres : leur voile le recouvre. */}

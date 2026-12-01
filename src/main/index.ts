@@ -10,6 +10,9 @@ import { LauncherUpdater } from './updater'
 /** `LAUNCHER_MANIFEST_URL` permet de tester un autre manifest sans modifier la config. */
 const manifestUrl = process.env.LAUNCHER_MANIFEST_URL || config.manifestUrl
 
+/** `LAUNCHER_USER_DATA_DIR` isole le compte et les réglages (tests, profils séparés). */
+if (process.env.LAUNCHER_USER_DATA_DIR) app.setPath('userData', process.env.LAUNCHER_USER_DATA_DIR)
+
 let mainWindow: BrowserWindow | null = null
 
 const game = new GameController({

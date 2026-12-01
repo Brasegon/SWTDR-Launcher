@@ -157,19 +157,22 @@ export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpir
         >
           <IconSettings />
         </button>
-        <button type="button" className="play-button" disabled={busy} onClick={() => void play()}>
-          {game.state === 'preparing' ? (
-            <>
-              <span className="spinner spinner-dark" /> Préparation
-            </>
-          ) : game.state === 'running' ? (
-            'En jeu'
-          ) : (
-            <>
-              <IconPlay /> Jouer
-            </>
-          )}
-        </button>
+        {/* Le halo est porté par le conteneur : la découpe biseautée du bouton le rognerait. */}
+        <div className="play-glow">
+          <button type="button" className="play-button" disabled={busy} onClick={() => void play()}>
+            {game.state === 'preparing' ? (
+              <>
+                <span className="spinner spinner-dark" /> Préparation
+              </>
+            ) : game.state === 'running' ? (
+              'En jeu'
+            ) : (
+              <>
+                <IconPlay /> Jouer
+              </>
+            )}
+          </button>
+        </div>
       </footer>
 
       {settingsOpen && (

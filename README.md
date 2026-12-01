@@ -129,6 +129,17 @@ Le compte et les réglages, dont le dossier d'installation choisi, sont dans
 **Réparer l'installation** (dans les paramètres) revérifie l'empreinte de chaque fichier et relance
 l'installation de NeoForge.
 
+## Thème
+
+L'interface reprend les codes d'une interface de space opera : décor spatial, holo-bleu et or
+métallique, panneaux à crochets lumineux, formes biseautées. Elle n'utilise aucun logo, visuel ni
+police officiels.
+
+- Les couleurs sont des variables CSS en tête de
+  [`src/renderer/src/styles.css`](src/renderer/src/styles.css) (`--holo`, `--gold`, etc.).
+- Polices embarquées, sous licence SIL Open Font License 1.1 : **Michroma** (titres) et
+  **Rajdhani** (interface), via `@fontsource`. Elles fonctionnent hors ligne.
+
 ## Compte Microsoft
 
 Par défaut, le launcher utilise l'identifiant d'application public du launcher Minecraft
@@ -201,6 +212,7 @@ Variables d'environnement utiles pour les tests :
 | `LAUNCHER_MANIFEST_URL` | Utilise un autre manifest. |
 | `LAUNCHER_INSTALL_DIR` | Impose le dossier d'installation (ignore le réglage du joueur). |
 | `LAUNCHER_UPDATE_URL` | Cherche les mises à jour à une autre adresse, même en développement. |
+| `LAUNCHER_USER_DATA_DIR` | Utilise un autre dossier pour le compte et les réglages (profil de test isolé). |
 
 ## Architecture
 
