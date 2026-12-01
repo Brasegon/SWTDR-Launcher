@@ -36,6 +36,7 @@ interface IpcDependencies {
   getPaths: () => GamePaths
   manifestUrl: string
   launcherName: string
+  launcherShortName: string
 }
 
 function errorCode(error: unknown): ErrorCode | undefined {
@@ -60,24 +61,26 @@ export function registerIpc(deps: IpcDependencies): void {
     })
   }
 
-  let manifestPromise: Promise<ServerManifest | null> | null = null
-  /** Manifest en cache, sinon téléchargé une fois (pour afficher le serveur avant la 1re partie). */
+  let freshManifest: Promise<ServerManifest | null> | null = null
+  /**
+   * Manifest affiché sur l'accueil : téléchargé une fois par session (il met le cache à jour),
+   * puis lu depuis le cache, que chaque lancement du jeu rafraîchit aussi.
+   */
   const currentManifest = async (): Promise<ServerManifest | null> => {
-    const paths = deps.getPaths()
-    const cached = await readCachedManifest(paths)
-    if (cached) return cached
-    manifestPromise ??= loadManifest(deps.manifestUrl, paths).catch((error) => {
+    freshManifest ??= loadManifest(deps.manifestUrl, deps.getPaths()).catch((error) => {
       log.warn('Manifest indisponible :', errorMessage(error))
-      manifestPromise = null
+      freshManifest = null // nouvel essai au prochain appel
       return null
     })
-    return manifestPromise
+    const fresh = await freshManifest
+    return (await readCachedManifest(deps.getPaths())) ?? fresh
   }
 
   const launcherInfo = (): LauncherInfo => {
     const paths = deps.getPaths()
     return {
       name: deps.launcherName,
+      shortName: deps.launcherShortName,
       version: app.getVersion(),
       isDev: !app.isPackaged,
       offlineAllowed: offlineAllowed(),

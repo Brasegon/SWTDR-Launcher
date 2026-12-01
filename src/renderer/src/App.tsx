@@ -77,7 +77,7 @@ export function App() {
   return (
     <div className="app">
       <Backdrop />
-      <TitleBar title={`${info?.name ?? ''} Launcher`.trim()} />
+      <TitleBar title={info?.name ?? ''} />
       <main className="app-body">
         {/* Dans le même plan que les fenêtres : leur voile le recouvre. */}
         <UpdateBanner />

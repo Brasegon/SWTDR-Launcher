@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { AccountInfo, LauncherInfo } from '../../../shared/types'
 import { errorCodeOf, errorText, launcher } from '../api'
 import { MicrosoftLogo } from './Icons'
+import { ServerTitle } from './ServerTitle'
 
 interface Props {
   info: LauncherInfo
@@ -41,7 +42,7 @@ export function LoginView({ info, notice, onLogin }: Props) {
     <div className="login">
       <div className="login-card">
         <p className="eyebrow">Launcher officiel</p>
-        <h1 className="login-title">{info.name}</h1>
+        <ServerTitle className="login-title" name={info.name} />
         <p className="login-subtitle">
           Connecte-toi avec le compte Microsoft qui possède Minecraft: Java Edition pour rejoindre le
           serveur.

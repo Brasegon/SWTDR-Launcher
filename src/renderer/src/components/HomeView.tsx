@@ -11,6 +11,7 @@ import { errorCodeOf, errorText, launcher } from '../api'
 import { IconPlay, IconSettings } from './Icons'
 import { ProgressPanel } from './ProgressPanel'
 import { ServerStatusBadge } from './ServerStatusBadge'
+import { ServerTitle } from './ServerTitle'
 import { SettingsDialog } from './SettingsDialog'
 
 interface Props {
@@ -108,7 +109,7 @@ export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpir
     <div className="home">
       <section className="hero">
         <p className="eyebrow">Serveur Minecraft</p>
-        <h1 className="hero-title">{server?.name ?? info.name}</h1>
+        <ServerTitle className="hero-title" name={server?.name ?? info.name} />
         <ServerStatusBadge status={status} />
         {status?.motd && <p className="hero-motd">{status.motd}</p>}
         <div className="tags">

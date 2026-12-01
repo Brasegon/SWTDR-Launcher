@@ -20,13 +20,13 @@
   --text-faint: #5a6f8b;
   --danger: #ff5b50;
   --success: #4fe3a6;
-  --font-display: 'Michroma', 'Segoe UI', sans-serif;
-  --font-ui: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Poppins', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
   color-scheme: dark;
   font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.45;
   color: var(--text);
   background: var(--bg);
@@ -66,6 +66,7 @@ input:focus-visible {
 }
 
 code {
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 1px 5px;
@@ -235,8 +236,9 @@ code {
   align-items: center;
   gap: 12px;
   font-family: var(--font-display);
-  font-size: 9.5px;
-  letter-spacing: 0.32em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -287,8 +289,9 @@ code {
   gap: 10px;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 9.5px;
-  letter-spacing: 0.34em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--holo);
   text-shadow: 0 0 12px var(--holo-glow);
@@ -351,17 +354,39 @@ code {
   filter: drop-shadow(0 0 4px var(--holo-glow));
 }
 
-/* Titres en or métallique. */
+/* Titres en or métallique : sur le titre entier, ou sur chacune de ses deux lignes. */
 .hero-title,
 .login-title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   text-transform: uppercase;
+  text-wrap: balance;
+  filter: drop-shadow(0 0 22px rgba(224, 184, 98, 0.22)) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+.hero-title:not(.title-split),
+.login-title:not(.title-split),
+.title-split > span {
   background: linear-gradient(180deg, #fff4d6 0%, #f6dc97 30%, #d9a94e 62%, #8f6420 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 22px rgba(224, 184, 98, 0.22)) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+/* « STAR WARS » en petit, au-dessus de « THE DARK REPUBLIC ». */
+.title-split > span {
+  display: block;
+}
+
+.title-kicker {
+  margin-bottom: 0.35em;
+  font-size: 0.36em;
+  font-weight: 500;
+  letter-spacing: 0.5em;
+}
+
+.title-main {
+  letter-spacing: 0.03em;
 }
 
 .button {
@@ -374,9 +399,9 @@ code {
   border: 1px solid transparent;
   border-radius: 2px;
   font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -394,9 +419,9 @@ code {
   border-color: var(--line-strong);
   background: linear-gradient(180deg, #13253f 0%, #0a1526 100%);
   color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   text-transform: none;
 }
 
@@ -470,7 +495,7 @@ code {
   border: 0;
   background: none;
   color: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   white-space: nowrap;
@@ -488,8 +513,8 @@ code {
   border: 1px solid var(--line);
   border-radius: 2px;
   background: rgba(2, 6, 14, 0.6);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   user-select: text;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -516,9 +541,9 @@ code {
 .setting-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -526,7 +551,7 @@ code {
 .field-hint {
   display: block;
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
@@ -534,7 +559,7 @@ code {
   margin: 0;
   padding: 10px 14px;
   border-radius: 2px;
-  font-size: 14.5px;
+  font-size: 13px;
   user-select: text;
 }
 
@@ -589,14 +614,25 @@ code {
 
 .login-title {
   margin: -6px 0 0;
-  font-size: 40px;
-  letter-spacing: 0.08em;
+  font-size: 38px;
+  letter-spacing: 0.04em;
   line-height: 1.1;
+}
+
+.login-title.title-split {
+  margin-top: -2px;
+  font-size: 26px;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.login-title .title-kicker {
+  font-size: 0.46em;
 }
 
 .login-subtitle {
   margin: -6px 0 4px;
-  font-size: 15.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -611,8 +647,9 @@ code {
   gap: 12px;
   margin: 6px 0 16px;
   font-family: var(--font-display);
-  font-size: 8.5px;
-  letter-spacing: 0.3em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
@@ -646,22 +683,28 @@ code {
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  max-width: 620px;
+  max-width: 760px;
   padding-bottom: 24px;
 }
 
 .hero-title {
   margin: 0;
-  font-size: clamp(46px, 7vw, 78px);
+  font-size: clamp(44px, 6.4vw, 72px);
   line-height: 1.05;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   overflow-wrap: anywhere;
+}
+
+.hero-title.title-split {
+  font-size: clamp(36px, 4.9vw, 54px);
+  line-height: 1.1;
+  letter-spacing: 0;
 }
 
 .hero-motd {
   margin: 0;
   max-width: 520px;
-  font-size: 15.5px;
+  font-size: 14px;
   color: var(--text-muted);
   white-space: pre-line;
 }
@@ -678,9 +721,9 @@ code {
   border: 1px solid var(--line);
   border-left: 2px solid var(--holo);
   background: rgba(94, 196, 255, 0.06);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -688,21 +731,21 @@ code {
   border-left-color: var(--text-faint);
   color: var(--text-muted);
   text-transform: none;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .status {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .status-detail {
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .status-detail::before {
@@ -765,6 +808,7 @@ code {
   place-items: center;
   font-family: var(--font-display);
   font-size: 16px;
+  font-weight: 700;
   color: var(--holo-strong);
 }
 
@@ -775,18 +819,18 @@ code {
 }
 
 .account-name {
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .account-type {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--holo);
 }
@@ -801,7 +845,7 @@ code {
 
 .dock-message {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -841,8 +885,9 @@ code {
   box-shadow: inset 0 0 0 1px rgba(255, 242, 205, 0.45);
   color: var(--gold-ink);
   font-family: var(--font-display);
-  font-size: 15px;
-  letter-spacing: 0.3em;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
   cursor: pointer;
@@ -892,8 +937,9 @@ code {
 .progress-step {
   flex: none;
   font-family: var(--font-display);
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--holo);
   text-shadow: 0 0 10px var(--holo-glow);
@@ -905,13 +951,13 @@ code {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 
 .progress-value {
   flex: none;
-  font-size: 14px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -985,9 +1031,9 @@ code {
   gap: 12px;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.32em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -1021,8 +1067,8 @@ code {
   gap: 16px;
   padding: 12px 24px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-faint);
 }
 
@@ -1039,7 +1085,8 @@ code {
 
 .setting-value {
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--gold-strong);
   text-shadow: 0 0 12px rgba(224, 184, 98, 0.4);
 }
@@ -1095,9 +1142,9 @@ code {
   border-radius: 1px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
@@ -1226,7 +1273,7 @@ code {
   border-radius: 2px;
   background: rgba(79, 227, 166, 0.07);
   color: #b4f2d6;
-  font-size: 14px;
+  font-size: 13px;
   user-select: text;
 }
 
@@ -1257,8 +1304,8 @@ code {
   background: var(--panel);
   backdrop-filter: blur(16px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-muted);
   animation: fade-in 0.2s ease-out;
 }
@@ -1284,9 +1331,9 @@ code {
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   background: linear-gradient(180deg, #f7d98c 0%, #d6a443 100%);
   color: var(--gold-ink);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
 }

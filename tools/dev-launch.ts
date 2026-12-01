@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     jvmArgs: '',
     autoConnect: false,
     detached: false,
-    launcherName: `${config.name} Launcher`,
+    launcherName: `${config.shortName} Launcher`,
     launcherVersion: 'dev',
     log: (line) => console.log(line)
   })

@@ -39,7 +39,7 @@ export function logsDirectory(paths: GamePaths): string {
 async function markInstallation(root: string): Promise<void> {
   const file = join(root, MARKER)
   if (!(await pathExists(file))) {
-    await writeJsonFile(file, { launcher: config.name, createdAt: new Date().toISOString() })
+    await writeJsonFile(file, { launcher: config.shortName, createdAt: new Date().toISOString() })
   }
 }
 
@@ -107,10 +107,11 @@ async function containsOnlyLauncherFiles(dir: string): Promise<boolean> {
  */
 async function resolveTarget(picked: string): Promise<string> {
   const chosen = resolve(picked)
-  if (parse(chosen).root === chosen) return join(chosen, config.name)
+  // Nom court : le nom affiché contient « : », interdit dans un nom de dossier Windows.
+  if (parse(chosen).root === chosen) return join(chosen, config.shortName)
   if (!(await pathExists(chosen))) return chosen
   if ((await isEmptyDirectory(chosen)) || (await pathExists(join(chosen, MARKER)))) return chosen
-  return join(chosen, config.name)
+  return join(chosen, config.shortName)
 }
 
 /** Nombre de fichiers et taille totale d'un dossier. */

@@ -66,7 +66,7 @@ function UpdateFooter() {
   let action: ReactNode = null
   switch (status.state) {
     case 'unsupported':
-      text = 'Mises à jour automatiques inactives en développement'
+      text = 'Mises à jour inactives en développement'
       break
     case 'checking':
       text = 'Recherche de mises à jour…'
@@ -299,8 +299,7 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
                 </p>
               ) : (
                 <p className="field-hint">
-                  Java, Minecraft et les fichiers du serveur. En changeant de dossier, l'installation y est
-                  déplacée.
+                  Java, Minecraft et les fichiers du serveur, déplacés si tu changes de dossier.
                 </p>
               )}
             </section>
@@ -353,7 +352,7 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
 
         <footer className="dialog-footer">
           <span>
-            {info.name} Launcher v{info.version}
+            {info.shortName} Launcher v{info.version}
             {info.isDev ? ' · développement' : ''}
           </span>
           <UpdateFooter />

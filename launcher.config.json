@@ -1,5 +1,6 @@
 {
-  "name": "SWTDR",
+  "name": "Star Wars: The Dark Republic",
+  "shortName": "SWTDR",
   "manifestUrl": "https://mmo.brangers.eu/swtdr/manifest.json",
   "gameDirectoryName": ".swtdr",
   "microsoft": {

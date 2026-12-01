@@ -33,7 +33,8 @@ Tout se règle dans [`launcher.config.json`](launcher.config.json) :
 
 | Clé | Rôle |
 | --- | --- |
-| `name` | Nom affiché dans le launcher. |
+| `name` | Nom affiché du serveur. Un nom « Préfixe: Titre » (ex. `Star Wars: The Dark Republic`) s'affiche sur deux niveaux. |
+| `shortName` | Nom court sans caractères spéciaux (`SWTDR`) : noms de dossiers et nom du launcher transmis au jeu. |
 | `manifestUrl` | URL du `manifest.json` du serveur (voir plus bas). **À remplacer** avant de distribuer le launcher. |
 | `gameDirectoryName` | Dossier du jeu dans `%APPDATA%` (`.swtdr`). |
 | `microsoft.clientId` / `redirectUri` | Application utilisée pour la connexion Microsoft (voir « Compte Microsoft »). |
@@ -137,8 +138,9 @@ police officiels.
 
 - Les couleurs sont des variables CSS en tête de
   [`src/renderer/src/styles.css`](src/renderer/src/styles.css) (`--holo`, `--gold`, etc.).
-- Polices embarquées, sous licence SIL Open Font License 1.1 : **Michroma** (titres) et
-  **Rajdhani** (interface), via `@fontsource`. Elles fonctionnent hors ligne.
+- Police embarquée : **Poppins**, sous licence SIL Open Font License 1.1, via `@fontsource`. Elle
+  fonctionne hors ligne. Pour en changer, modifie les imports de `src/renderer/src/main.tsx` et les
+  variables `--font-display` / `--font-ui`.
 
 ## Compte Microsoft
 

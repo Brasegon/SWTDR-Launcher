@@ -19,7 +19,8 @@ const game = new GameController({
   getWindow: () => mainWindow,
   getPaths,
   manifestUrl,
-  launcherName: config.name
+  // Nom court : transmis au jeu comme nom du launcher.
+  launcherName: config.shortName
 })
 
 const updater = new LauncherUpdater({
@@ -35,7 +36,7 @@ function createWindow(): void {
     minHeight: 560,
     show: false,
     frame: false,
-    title: `${config.name} Launcher`,
+    title: `${config.shortName} Launcher`,
     backgroundColor: '#07090d',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -89,9 +90,17 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform === 'win32') app.setAppUserModelId('com.swtdr.launcher')
     const paths = await initInstallLocation()
     initLogger(logsDirectory(paths))
-    log.info(`${config.name} Launcher ${app.getVersion()} — manifest : ${manifestUrl}`)
+    log.info(`${config.shortName} Launcher ${app.getVersion()} — manifest : ${manifestUrl}`)
     log.info(`Dossier d'installation : ${paths.root}`)
-    registerIpc({ getWindow: () => mainWindow, game, updater, getPaths, manifestUrl, launcherName: config.name })
+    registerIpc({
+      getWindow: () => mainWindow,
+      game,
+      updater,
+      getPaths,
+      manifestUrl,
+      launcherName: config.name,
+      launcherShortName: config.shortName
+    })
     createWindow()
     updater.start()
     app.on('activate', () => {

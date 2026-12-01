@@ -24,7 +24,10 @@ export interface LauncherSettings {
 }
 
 export interface LauncherInfo {
+  /** Nom affiché du serveur (ex. « Star Wars: The Dark Republic »). */
   name: string
+  /** Nom court, sans caractères spéciaux (ex. « SWTDR »). */
+  shortName: string
   version: string
   isDev: boolean
   /** Le mode hors-ligne n'est disponible qu'en développement. */
