@@ -105,14 +105,14 @@ code {
   flex: none;
   display: flex;
   align-items: center;
-  padding-left: 14px;
+  padding-left: 12px;
   -webkit-app-region: drag;
 }
 
 .titlebar-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   font-size: 12px;
   font-weight: 800;
   font-stretch: var(--wide);
@@ -126,14 +126,11 @@ code {
   color: var(--faint);
 }
 
-/* Un astre éclipsé : disque doré mordu par un disque noir. */
+/* L'emblème de l'icône du launcher. */
 .titlebar-mark {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 68% 34%, var(--void) 0 48%, transparent 51%),
-    var(--gold);
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 /* Emplacement rempli par la vue en cours (le compte, à l'accueil). */

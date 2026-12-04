@@ -1,4 +1,5 @@
 import { launcher } from '../api'
+import markUrl from '../assets/icon.png'
 import { IconClose, IconMinimize } from './Icons'
 
 /** Emplacement de la barre de titre que la vue en cours remplit par un portail (le compte, à l'accueil). */
@@ -8,8 +9,8 @@ export function TitleBar({ name }: { name: string }) {
   return (
     <header className="titlebar">
       <div className="titlebar-brand">
-        {/* Marque du launcher : un astre éclipsé. */}
-        <span className="titlebar-mark" aria-hidden="true" />
+        {/* Marque du launcher : l'emblème de son icône. */}
+        <img className="titlebar-mark" src={markUrl} alt="" draggable={false} />
         {name}
         <span className="titlebar-kind">Launcher</span>
       </div>

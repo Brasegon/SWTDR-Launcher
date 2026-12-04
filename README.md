@@ -242,6 +242,15 @@ image : étoiles et planète sont dessinées par
   Le script est réglé pour ce logo-ci (métal doré, lueurs rouges, barre argentée) : avec un autre
   visuel, vérifie le détourage. Si les proportions changent, ajuste `aspect-ratio` de `.logo` dans
   `styles.css` et les foyers des braises (`spawnPoint`) dans `ServerLogo.tsx`.
+- L'icône du launcher (exécutable, installeur, barre des tâches, marque de la barre de titre) se
+  régénère à partir d'une image carrée sur fond transparent :
+
+  ```bash
+  python tools/prepare-icon.py chemin/vers/icone.png
+  ```
+
+  Sous 32 px, le dessin complet est illisible : les petites tailles ne gardent que l'emblème
+  central, dont la position est réglée par `EMBLEM` dans le script.
 - Police embarquée : **Archivo** (variable en graisse et en largeur), sous licence SIL Open Font
   License 1.1, via `@fontsource-variable`. Elle fonctionne hors ligne. Pour en changer, modifie
   l'import de `src/renderer/src/main.tsx` et la variable `--font`.
@@ -270,7 +279,8 @@ L'installeur NSIS est produit dans `dist/`, avec `latest.yml` et un `.blockmap` 
 jour. Avant de distribuer :
 
 - vérifie `manifestUrl` dans `launcher.config.json` et `publish.url` dans `electron-builder.yml` ;
-- ajoute une icône `build/icon.png` (512 × 512) ;
+- l'icône est dans `build/` (`icon.ico` pour Windows, `icon.png` pour le reste) ; pour la changer,
+  voir « Thème » ;
 - sans signature de code, Windows SmartScreen affichera un avertissement au premier lancement.
 
 ## Mises à jour du launcher

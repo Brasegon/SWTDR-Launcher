@@ -1,5 +1,8 @@
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+// Les mêmes fichiers que ceux de l'installeur (voir tools/prepare-icon.py).
+import iconIco from '../../build/icon.ico?asset'
+import iconPng from '../../build/icon.png?asset'
 import config from '../../launcher.config.json'
 import { GameController } from './game'
 import { getPaths, initInstallLocation, logsDirectory } from './installLocation'
@@ -37,6 +40,8 @@ function createWindow(): void {
     show: false,
     frame: false,
     title: `${config.shortName} Launcher`,
+    // En développement et sous Linux, la fenêtre n'hérite pas de l'icône de l'exécutable.
+    icon: process.platform === 'win32' ? iconIco : iconPng,
     backgroundColor: '#000000',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
