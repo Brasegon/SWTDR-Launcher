@@ -355,7 +355,7 @@
         <section class="card">
           <h2>
             Distribution en ligne
-            <button id="regenerate" class="ghost" type="button" title="Régénère manifest.json à partir des fichiers actuels">
+            <button id="regenerate" class="ghost" type="button" title="Régénère manifest.json à partir des fichiers actuels et supprime ceux qui ne sont pas dans « include »">
               Régénérer
             </button>
           </h2>
@@ -370,7 +370,7 @@
           <label id="drop" class="drop">
             <input id="file" type="file" accept=".zip,application/zip" hidden />
             <strong id="file-label">Glisse ton zip ici</strong>
-            <span id="file-detail">ou clique pour le choisir (mods/, config/…, pack.json)</span>
+            <span id="file-detail">ou clique pour le choisir (mods/, resourcepacks/, servers.dat…)</span>
           </label>
 
           <div class="modes" role="radiogroup" aria-label="Mode de publication">
@@ -385,7 +385,7 @@
               <input type="radio" name="mode" value="merge" />
               <span>
                 Fusionner
-                <small>Ajoute ou remplace les fichiers du zip, sans rien supprimer (correctif rapide).</small>
+                <small>Ajoute ou remplace les fichiers du zip et garde le reste de la distribution (correctif rapide).</small>
               </span>
             </label>
           </div>
@@ -394,6 +394,7 @@
           <div id="progress" class="progress" hidden><div></div></div>
           <p id="message" class="message" role="status"></p>
           <p class="hint">
+            Seuls les fichiers listés dans « include » (pack.json) sont publiés : le reste est supprimé.
             Le manifest est généré avant la mise en ligne : en cas d'erreur, la distribution actuelle ne change pas.
             Les 3 versions précédentes sont sauvegardées.
           </p>
@@ -497,6 +498,7 @@
             rows.push(['Serveur', m.name], ['Minecraft', m.minecraft], ['NeoForge', m.neoforge])
             rows.push(['Fichiers', `${m.files} (${formatSize(m.bytes)})`])
             if (m.generatedAt) rows.push(['Publiée le', new Date(m.generatedAt).toLocaleString('fr-FR')])
+            rows.push(['Contenu publié', status.include ? status.include.join(', ') : 'tout le dossier'])
           } else {
             rows.push(['État', 'Aucun manifest publié'])
           }

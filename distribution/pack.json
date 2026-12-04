@@ -3,7 +3,7 @@
   "minecraft": "1.21.1",
   "neoforge": "21.1.233",
   "server": { "host": "54.36.18.144", "port": 20410 },
+  "include": ["mods", "resourcepacks", "servers.dat"],
   "managedDirs": ["mods"],
-  "preserve": ["options.txt", "servers.dat", "config/**/*-client.toml"],
-  "ignore": ["launcher/**"]
+  "preserve": ["servers.dat"]
 }

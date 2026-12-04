@@ -168,7 +168,8 @@ function wrapperPrefix(names) {
   const [top] = tops
   const isFolder = useful.every((name) => name.startsWith(`${top}/`))
   const children = new Set(useful.map((name) => name.slice(top.length + 1).split('/')[0]))
-  return isFolder && ['pack.json', 'mods', 'config'].some((child) => children.has(child)) ? `${top}/` : ''
+  const known = ['pack.json', 'mods', 'resourcepacks', 'servers.dat', 'config']
+  return isFolder && known.some((child) => children.has(child)) ? `${top}/` : ''
 }
 
 async function extractZip(path, destination, prefix) {
@@ -296,8 +297,8 @@ async function processArchive(zipPath, mode) {
 
     const pack = await readJson(join(staging, 'pack.json'))
     if (!pack) throw new Error('pack.json introuvable : ajoute-le au zip ou au dossier de distribution.')
-    if ((await exists(join(staging, 'launcher'))) && !(pack.ignore ?? []).includes('launcher/**')) {
-      log('Le dossier launcher/ sera publié dans le manifest : ajoute "launcher/**" à « ignore » dans pack.json.', 'warn')
+    if (!Array.isArray(pack.include)) {
+      log("pack.json n'a pas de liste « include » : tout le contenu du dossier sera publié.", 'warn')
     }
 
     log('Génération du manifest…')
@@ -314,9 +315,11 @@ async function processArchive(zipPath, mode) {
 
 async function status() {
   const manifest = await readJson(join(config.distribution, 'manifest.json'))
+  const pack = await readJson(join(config.distribution, 'pack.json'))
   return {
     busy,
     distribution: config.distribution,
+    include: Array.isArray(pack?.include) ? pack.include : null,
     manifest: manifest && {
       name: manifest.name,
       minecraft: manifest.minecraft,

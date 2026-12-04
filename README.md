@@ -50,11 +50,13 @@ Pour tester un autre manifest sans modifier la config, définis la variable `LAU
    distribution/
      pack.json            ← description du serveur (versionné dans git)
      mods/                ← mods client
-     config/              ← configs à imposer
      resourcepacks/       ← optionnel
-     options.txt          ← optionnel (réglages par défaut)
      servers.dat          ← optionnel (liste de serveurs pré-remplie)
    ```
+
+   Tu peux aussi y copier une instance complète : seuls les fichiers listés dans `include` sont
+   publiés, et tout le reste (`config/`, `saves/`, `logs/`…) est **supprimé du dossier** à chaque
+   génération du manifest.
 
 2. **Renseigne [`distribution/pack.json`](distribution/pack.json)** :
 
@@ -63,9 +65,13 @@ Pour tester un autre manifest sans modifier la config, définis la variable `LAU
    | `name` | Nom du serveur affiché dans le launcher. |
    | `minecraft`, `neoforge` | Versions installées chez les joueurs (`1.21.1` / `21.1.233`). |
    | `server.host`, `server.port` | Adresse du serveur : statut en direct et connexion automatique. |
-   | `managedDirs` | Dossiers entièrement gérés : tout fichier qui n'est pas dans le manifest y est **supprimé** (par défaut `mods`). |
-   | `preserve` | Fichiers installés seulement s'ils sont absents : les modifications des joueurs sont conservées (`options.txt`, configs client…). Motifs glob (`*`, `**`). |
-   | `ignore` | Fichiers du dossier à ne pas publier (par défaut `launcher/**`, le dossier des mises à jour du launcher). |
+   | `include` | Fichiers et dossiers publiés (`mods`, `resourcepacks`, `servers.dat`). Tout le reste du dossier, sauf `pack.json`, `manifest.json` et `ignore`, est **supprimé** à la génération du manifest. Sans `include`, tout le dossier est publié et rien n'est supprimé. |
+   | `managedDirs` | Dossiers entièrement gérés chez les joueurs : tout fichier qui n'est pas dans le manifest y est **supprimé** (par défaut `mods`). |
+   | `preserve` | Fichiers installés seulement s'ils sont absents : les modifications des joueurs sont conservées (`servers.dat`, `options.txt`…). |
+   | `ignore` | Fichiers gardés dans le dossier mais jamais publiés ni supprimés. `launcher/` (mises à jour du launcher) et `.git/` le sont toujours. |
+
+   `include`, `preserve` et `ignore` acceptent des motifs glob (`*`, `**`) ; un nom de dossier couvre
+   tout son contenu (`mods` équivaut à `mods/**`).
 
 3. **Génère le manifest** :
 
@@ -73,9 +79,10 @@ Pour tester un autre manifest sans modifier la config, définis la variable `LAU
    npm run manifest -- distribution
    ```
 
-   Le script calcule l'empreinte SHA-1 et la taille de chaque fichier, puis écrit
-   `distribution/manifest.json`. Il n'a aucune dépendance : tu peux copier
-   `tools/generate-manifest.mjs` sur ton serveur et le lancer avec `node`.
+   Le script calcule l'empreinte SHA-1 et la taille de chaque fichier, écrit
+   `distribution/manifest.json`, puis supprime les fichiers hors `include` (la liste s'affiche).
+   Il n'a aucune dépendance : tu peux copier `tools/generate-manifest.mjs` sur ton serveur et le
+   lancer avec `node`.
 
 4. **Mets le dossier en ligne** tel quel, sur n'importe quel hébergement statique (nginx sur la
    machine du serveur, S3, Cloudflare R2, GitHub Pages…). **HTTPS est obligatoire** (les mods sont du
@@ -84,7 +91,9 @@ Pour tester un autre manifest sans modifier la config, définis la variable `LAU
    de `manifest.json` dans `launcher.config.json` (`manifestUrl`).
 
 5. **Pour une mise à jour** : modifie les fichiers, régénère le manifest, remets en ligne. Les joueurs
-   récupèrent les changements à leur prochain clic sur **Jouer**.
+   récupèrent les changements à leur prochain clic sur **Jouer**. Un fichier retiré du manifest est
+   supprimé chez les joueurs s'il avait été installé par le launcher ; ceux qu'ils ont ajoutés
+   eux-mêmes sont gardés, sauf dans les `managedDirs`.
 
 > Tu peux remplacer l'`url` d'un fichier par une URL absolue (par exemple le CDN de Modrinth) pour
 > économiser ta bande passante : le launcher vérifie de toute façon le SHA-1.
@@ -109,14 +118,16 @@ distribution. Depuis une page web protégée par mot de passe, tu y déposes un 
 
 1. le zip est extrait dans un dossier temporaire (chemins dangereux refusés, `__MACOSX` ignoré, un
    dossier englobant éventuel retiré) ;
-2. le manifest est généré **avant** la mise en ligne : en cas d'erreur, rien ne change ;
+2. le manifest est généré **avant** la mise en ligne, et les fichiers hors `include` sont supprimés :
+   en cas d'erreur, rien ne change ;
 3. la nouvelle version remplace l'ancienne d'un coup, et l'ancienne est sauvegardée (3 dernières dans
    `distribution-backups/`) ;
 4. tout s'affiche en temps réel dans le journal de la page.
 
 Deux modes : **Remplacer** (le zip devient la distribution complète ; `pack.json` et `launcher/` sont
-gardés s'ils n'y sont pas) ou **Fusionner** (ajoute ou remplace des fichiers sans rien supprimer). Le
-bouton **Régénérer** reconstruit le manifest après une modification faite à la main.
+gardés s'ils n'y sont pas) ou **Fusionner** (ajoute ou remplace des fichiers et garde le reste). Le
+bouton **Régénérer** reconstruit le manifest après une modification faite à la main ; il supprime lui
+aussi les fichiers hors `include`, directement dans la distribution en ligne (sans sauvegarde).
 
 ### Installation sur le serveur
 
