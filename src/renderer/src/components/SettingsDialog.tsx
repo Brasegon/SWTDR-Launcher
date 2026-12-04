@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type {
+  AccountInfo,
   AfterLaunchAction,
   InstallDirectoryChange,
   LauncherInfo,
-  LauncherSettings
+  LauncherSettings,
+  ServerInfo
 } from '../../../shared/types'
 import { errorText, launcher } from '../api'
 import { formatMemory } from '../format'
@@ -12,6 +14,9 @@ import { IconClose, IconFolder, IconLogout, IconLogs, IconWrench } from './Icons
 
 interface Props {
   info: LauncherInfo
+  account: AccountInfo
+  /** Versions et adresse du serveur, si le manifest est connu. */
+  server: ServerInfo | null
   busy: boolean
   onInfoChange: (info: LauncherInfo) => void
   onClose: () => void
@@ -21,9 +26,12 @@ interface Props {
 
 const AFTER_LAUNCH_OPTIONS: Array<{ value: AfterLaunchAction; label: string }> = [
   { value: 'hide', label: 'Masquer le launcher' },
-  { value: 'keep', label: 'Laisser ouvert' },
+  { value: 'keep', label: 'Le laisser ouvert' },
   { value: 'close', label: 'Fermer le launcher' }
 ]
+
+const MIN_MEMORY_MB = 1024
+const MEMORY_STEP_MB = 512
 
 function describeChange(change: InstallDirectoryChange, previous: string): string {
   if (change.directory === previous) return "Le dossier d'installation n'a pas changé."
@@ -88,14 +96,22 @@ function UpdateFooter() {
   }
   return (
     <span className="update-footer" title={status.error}>
-      {text}
-      {text && action ? ' · ' : ''}
+      {text && <span>{text}</span>}
       {action}
     </span>
   )
 }
 
-export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, onLogout }: Props) {
+export function SettingsDialog({
+  info,
+  account,
+  server,
+  busy,
+  onInfoChange,
+  onClose,
+  onRepair,
+  onLogout
+}: Props) {
   const [settings, setSettings] = useState<LauncherSettings | null>(null)
   const [jvmArgs, setJvmArgs] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -169,66 +185,64 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
     }
   }
 
+  const memorySpan = Math.max(1, info.maxMemoryMb - MIN_MEMORY_MB)
+
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header className="dialog-header">
           <h2 id="settings-title">Paramètres</h2>
-          <button
-            type="button"
-            className="icon-button icon-button-ghost"
-            aria-label="Fermer"
-            disabled={moving}
-            onClick={close}
-          >
+          <button type="button" className="icon-button" aria-label="Fermer" disabled={moving} onClick={close}>
             <IconClose />
           </button>
         </header>
 
         {!settings ? (
           <div className="dialog-loading">
-            <span className="spinner" />
+            <span className="spinner spinner-large" />
           </div>
         ) : (
           <div className="dialog-body">
             <section className="setting">
-              <div className="setting-head">
-                <label className="setting-label" htmlFor="memory">
-                  Mémoire allouée
-                </label>
-                <span className="setting-value">{formatMemory(settings.memoryMb)}</span>
+              <label className="setting-label" htmlFor="memory">
+                Mémoire allouée
+              </label>
+              <div className="setting-control">
+                <div className="range-row">
+                  <input
+                    id="memory"
+                    type="range"
+                    className="range"
+                    min={MIN_MEMORY_MB}
+                    max={info.maxMemoryMb}
+                    step={MEMORY_STEP_MB}
+                    value={settings.memoryMb}
+                    style={{ '--ratio': (settings.memoryMb - MIN_MEMORY_MB) / memorySpan } as CSSProperties}
+                    onChange={(e) => changeMemory(Number(e.target.value))}
+                  />
+                  <output className="range-value" htmlFor="memory">
+                    {formatMemory(settings.memoryMb)}
+                  </output>
+                </div>
+                <p className="hint">
+                  4 à 8 Go conviennent en général. Ta machine a{' '}
+                  {formatMemory(Math.ceil(info.totalMemoryMb / 1024) * 1024)}.
+                </p>
               </div>
-              <input
-                id="memory"
-                type="range"
-                className="range"
-                min={1024}
-                max={info.maxMemoryMb}
-                step={512}
-                value={settings.memoryMb}
-                style={
-                  {
-                    '--fill': `${((settings.memoryMb - 1024) / Math.max(1, info.maxMemoryMb - 1024)) * 100}%`
-                  } as CSSProperties
-                }
-                onChange={(e) => changeMemory(Number(e.target.value))}
-              />
-              <p className="field-hint">
-                4 à 8 Go conviennent à la plupart des modpacks. Ta machine dispose de{' '}
-                {formatMemory(Math.ceil(info.totalMemoryMb / 1024) * 1024)}.
-              </p>
             </section>
 
             <section className="setting">
-              <span className="setting-label">Au lancement du jeu</span>
-              <div className="segmented" role="radiogroup" aria-label="Au lancement du jeu">
+              <span className="setting-label" id="after-launch-label">
+                Au lancement du jeu
+              </span>
+              <div className="setting-control segmented" role="radiogroup" aria-labelledby="after-launch-label">
                 {AFTER_LAUNCH_OPTIONS.map((option) => (
                   <button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={settings.afterLaunch === option.value}
-                    className={settings.afterLaunch === option.value ? 'segment segment-active' : 'segment'}
+                    className={settings.afterLaunch === option.value ? 'button button-selected' : 'button'}
                     onClick={() => void save({ afterLaunch: option.value })}
                   >
                     {option.label}
@@ -238,112 +252,135 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
             </section>
 
             <section className="setting">
-              <label className="toggle">
+              <span className="setting-label" id="auto-connect-label">
+                Connexion automatique
+              </span>
+              <label className="setting-control toggle">
                 <input
                   type="checkbox"
+                  aria-labelledby="auto-connect-label"
                   checked={settings.autoConnect}
                   onChange={(e) => void save({ autoConnect: e.target.checked })}
                 />
                 <span className="toggle-track" aria-hidden="true" />
-                <span>
-                  <span className="setting-label">Rejoindre directement le serveur</span>
-                  <span className="field-hint">Le jeu se connecte au serveur dès son démarrage.</span>
-                </span>
+                <span className="hint">Le jeu rejoint le serveur dès son démarrage.</span>
               </label>
             </section>
 
             <section className="setting">
               <span className="setting-label">Dossier d'installation</span>
-              <div className="path-row">
-                <span className="path-value" title={info.installDirectory}>
-                  {info.installDirectory}
-                </span>
-                <button
-                  type="button"
-                  className="button button-ghost button-compact"
-                  title="Ouvrir le dossier du jeu (mods, captures d'écran, resource packs…)"
-                  onClick={() => void run(launcher.openGameDirectory)}
-                >
-                  <IconFolder /> Ouvrir
-                </button>
-                {customDirectory && (
+              <div className="setting-control">
+                <div className="path-row">
+                  <span className="path-value" title={info.installDirectory}>
+                    {info.installDirectory}
+                  </span>
                   <button
                     type="button"
-                    className="button button-ghost button-compact"
-                    disabled={busy || moving}
-                    title={info.defaultInstallDirectory}
-                    onClick={() => void changeDirectory(true)}
+                    className="button"
+                    title="Ouvrir le dossier du jeu (mods, captures d'écran, resource packs…)"
+                    onClick={() => void run(launcher.openGameDirectory)}
                   >
-                    Par défaut
+                    <IconFolder /> Ouvrir
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="button button-secondary button-compact"
-                  disabled={busy || moving}
-                  title={busy ? "Ferme le jeu avant de changer de dossier" : undefined}
-                  onClick={() => void changeDirectory(false)}
-                >
-                  {moving ? (
-                    <>
-                      <span className="spinner spinner-dark" /> Déplacement…
-                    </>
-                  ) : (
-                    'Changer…'
+                  {customDirectory && (
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={busy || moving}
+                      title={info.defaultInstallDirectory}
+                      onClick={() => void changeDirectory(true)}
+                    >
+                      Par défaut
+                    </button>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={busy || moving}
+                    title={busy ? 'Ferme le jeu avant de changer de dossier' : undefined}
+                    onClick={() => void changeDirectory(false)}
+                  >
+                    {moving ? (
+                      <>
+                        <span className="spinner" /> Déplacement…
+                      </>
+                    ) : (
+                      'Changer…'
+                    )}
+                  </button>
+                </div>
+                {notice ? (
+                  <p className="notice" role="status">
+                    {notice}
+                  </p>
+                ) : (
+                  <p className="hint">
+                    Java, Minecraft et les fichiers du serveur, déplacés si tu changes de dossier.
+                  </p>
+                )}
               </div>
-              {notice ? (
-                <p className="notice" role="status">
-                  {notice}
-                </p>
-              ) : (
-                <p className="field-hint">
-                  Java, Minecraft et les fichiers du serveur, déplacés si tu changes de dossier.
-                </p>
-              )}
             </section>
 
             <section className="setting">
               <label className="setting-label" htmlFor="jvm-args">
                 Arguments Java avancés
               </label>
-              <input
-                id="jvm-args"
-                className="input input-mono"
-                value={jvmArgs}
-                placeholder="ex. -XX:+UseZGC"
-                spellCheck={false}
-                onChange={(e) => setJvmArgs(e.target.value)}
-                onBlur={() => jvmArgs !== settings.jvmArgs && void save({ jvmArgs })}
-              />
+              <div className="setting-control">
+                <input
+                  id="jvm-args"
+                  className="input input-code"
+                  value={jvmArgs}
+                  placeholder="ex. -XX:+UseZGC"
+                  spellCheck={false}
+                  onChange={(e) => setJvmArgs(e.target.value)}
+                  onBlur={() => jvmArgs !== settings.jvmArgs && void save({ jvmArgs })}
+                />
+              </div>
             </section>
 
-            <section className="setting setting-actions">
-              <button type="button" className="button button-ghost" onClick={() => void run(launcher.openLogsDirectory)}>
-                <IconLogs /> Logs
-              </button>
-              <button
-                type="button"
-                className="button button-ghost"
-                disabled={busy || moving}
-                title="Vérifie chaque fichier et retélécharge ceux qui sont abîmés"
-                onClick={onRepair}
-              >
-                <IconWrench /> Réparer l'installation
-              </button>
-              <button
-                type="button"
-                className="button button-ghost button-danger"
-                disabled={moving}
-                onClick={onLogout}
-              >
-                <IconLogout /> Se déconnecter
-              </button>
+            <section className="setting">
+              <span className="setting-label">Dépannage</span>
+              <div className="setting-control button-row">
+                <button type="button" className="button" onClick={() => void run(launcher.openLogsDirectory)}>
+                  <IconLogs /> Ouvrir les logs
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy || moving}
+                  title="Vérifie chaque fichier et retélécharge ceux qui sont abîmés"
+                  onClick={onRepair}
+                >
+                  <IconWrench /> Réparer l'installation
+                </button>
+              </div>
             </section>
+
+            <section className="setting">
+              <span className="setting-label">Compte</span>
+              <div className="setting-control account-row">
+                <span className="account-summary">
+                  <strong>{account.name}</strong>
+                  {account.type === 'microsoft' ? 'Compte Microsoft' : 'Hors-ligne (développement)'}
+                </span>
+                <button type="button" className="button button-danger" disabled={moving} onClick={onLogout}>
+                  <IconLogout /> Se déconnecter
+                </button>
+              </div>
+            </section>
+
+            {server && (
+              <section className="setting">
+                <span className="setting-label">Serveur</span>
+                <p className="setting-control setting-text">
+                  Minecraft {server.minecraft}, NeoForge {server.neoforge}
+                  {server.address && `, ${server.address}`}
+                </p>
+              </section>
+            )}
 
             {error && (
-              <p className="alert alert-error" role="alert">
+              <p className="alert" role="alert">
                 {error}
               </p>
             )}
@@ -353,7 +390,7 @@ export function SettingsDialog({ info, busy, onInfoChange, onClose, onRepair, on
         <footer className="dialog-footer">
           <span>
             {info.shortName} Launcher v{info.version}
-            {info.isDev ? ' · développement' : ''}
+            {info.isDev ? ' (développement)' : ''}
           </span>
           <UpdateFooter />
         </footer>

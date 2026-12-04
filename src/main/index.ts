@@ -37,7 +37,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     title: `${config.shortName} Launcher`,
-    backgroundColor: '#07090d',
+    backgroundColor: '#000000',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,

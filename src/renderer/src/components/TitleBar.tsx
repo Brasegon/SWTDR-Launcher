@@ -1,13 +1,19 @@
 import { launcher } from '../api'
 import { IconClose, IconMinimize } from './Icons'
 
-export function TitleBar({ title }: { title: string }) {
+/** Emplacement de la barre de titre que la vue en cours remplit par un portail (le compte, à l'accueil). */
+export const TITLEBAR_TOOLS_ID = 'titlebar-tools'
+
+export function TitleBar({ name }: { name: string }) {
   return (
     <header className="titlebar">
       <div className="titlebar-brand">
-        <span className="titlebar-logo" aria-hidden="true" />
-        {title}
+        {/* Marque du launcher : un astre éclipsé. */}
+        <span className="titlebar-mark" aria-hidden="true" />
+        {name}
+        <span className="titlebar-kind">Launcher</span>
       </div>
+      <div id={TITLEBAR_TOOLS_ID} className="titlebar-tools" />
       <div className="titlebar-controls">
         <button
           type="button"

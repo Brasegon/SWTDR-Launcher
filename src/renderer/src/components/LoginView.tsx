@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import type { AccountInfo, LauncherInfo } from '../../../shared/types'
 import { errorCodeOf, errorText, launcher } from '../api'
 import { MicrosoftLogo } from './Icons'
-import { ServerTitle } from './ServerTitle'
 
 interface Props {
   info: LauncherInfo
@@ -10,6 +9,7 @@ interface Props {
   onLogin: (account: AccountInfo) => void
 }
 
+/** Connexion : le bouton Microsoft prend la place de « Jouer », sous le logo. */
 export function LoginView({ info, notice, onLogin }: Props) {
   const [busy, setBusy] = useState<'microsoft' | 'offline' | null>(null)
   const [error, setError] = useState<string | null>(notice)
@@ -39,65 +39,38 @@ export function LoginView({ info, notice, onLogin }: Props) {
   }
 
   return (
-    <div className="login">
-      <div className="login-card">
-        <p className="eyebrow">Launcher officiel</p>
-        <ServerTitle className="login-title" name={info.name} />
-        <p className="login-subtitle">
-          Connecte-toi avec le compte Microsoft qui possède Minecraft: Java Edition pour rejoindre le
-          serveur.
+    <div className="action">
+      <button type="button" className="button button-light" onClick={loginMicrosoft} disabled={busy !== null}>
+        {busy === 'microsoft' ? <span className="spinner" /> : <MicrosoftLogo />}
+        {busy === 'microsoft' ? 'Connexion en cours…' : 'Se connecter avec Microsoft'}
+      </button>
+      <p className="action-line">Avec le compte qui possède Minecraft: Java Edition.</p>
+
+      {error && (
+        <p className="alert" role="alert">
+          {error}
         </p>
+      )}
 
-        <button
-          type="button"
-          className="button button-microsoft"
-          onClick={loginMicrosoft}
-          disabled={busy !== null}
-        >
-          {busy === 'microsoft' ? <span className="spinner spinner-sm" /> : <MicrosoftLogo />}
-          {busy === 'microsoft' ? 'Connexion en cours…' : 'Se connecter avec Microsoft'}
-        </button>
-
-        {error && (
-          <p className="alert alert-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {info.offlineAllowed && (
-          <form className="offline" onSubmit={loginOffline}>
-            <div className="divider">
-              <span>Développement</span>
-            </div>
-            <label className="field-label" htmlFor="offline-name">
-              Pseudo hors-ligne
-            </label>
-            <div className="offline-row">
-              <input
-                id="offline-name"
-                className="input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Steve"
-                maxLength={16}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <button
-                type="submit"
-                className="button button-secondary"
-                disabled={busy !== null || name.trim().length < 3}
-              >
-                Jouer hors-ligne
-              </button>
-            </div>
-            <p className="field-hint">
-              Visible uniquement en développement, pour tester le launcher. Ne fonctionne que sur un
-              serveur en <code>online-mode=false</code>.
-            </p>
-          </form>
-        )}
-      </div>
+      {/* Visible uniquement en développement. */}
+      {info.offlineAllowed && (
+        <form className="offline" onSubmit={loginOffline}>
+          <input
+            className="input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label="Pseudo hors-ligne"
+            placeholder="Pseudo hors-ligne (développement)"
+            title="Ne fonctionne que sur un serveur en online-mode=false."
+            maxLength={16}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <button type="submit" className="button" disabled={busy !== null || name.trim().length < 3}>
+            Jouer hors-ligne
+          </button>
+        </form>
+      )}
     </div>
   )
 }

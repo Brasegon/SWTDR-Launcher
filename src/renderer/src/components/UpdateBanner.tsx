@@ -11,9 +11,9 @@ export function UpdateBanner() {
   if (status?.state === 'downloading') {
     return (
       <div className="update-banner" role="status">
-        <span className="spinner spinner-dark" />
+        <span className="spinner" />
         Téléchargement de la mise à jour {status.version}
-        {status.percent ? ` · ${status.percent} %` : '…'}
+        {status.percent ? ` (${status.percent} %)` : '…'}
       </div>
     )
   }
@@ -34,9 +34,9 @@ export function UpdateBanner() {
     <div className="update-banner update-banner-ready" role="status">
       <span>
         Mise à jour {status.version} prête
-        {error && <span className="update-banner-error"> · {error}</span>}
+        {error && <span className="update-banner-error"> ({error})</span>}
       </span>
-      <button type="button" className="update-banner-button" disabled={restarting} onClick={() => void restart()}>
+      <button type="button" className="button button-primary" disabled={restarting} onClick={() => void restart()}>
         {restarting ? 'Redémarrage…' : 'Redémarrer'}
       </button>
     </div>

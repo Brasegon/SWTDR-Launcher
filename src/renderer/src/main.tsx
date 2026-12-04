@@ -1,10 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-// Police libre (OFL) embarquée : Poppins.
-import '@fontsource/poppins/latin-400.css'
-import '@fontsource/poppins/latin-500.css'
-import '@fontsource/poppins/latin-600.css'
-import '@fontsource/poppins/latin-700.css'
+// Police libre (OFL) embarquée : Archivo, variable en graisse et en largeur.
+import '@fontsource-variable/archivo/wdth.css'
 import { App } from './App'
 import './styles.css'
 

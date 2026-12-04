@@ -217,15 +217,34 @@ l'installation de NeoForge.
 
 ## Thème
 
-L'interface reprend les codes d'une interface de space opera : décor spatial, holo-bleu et or
-métallique, panneaux à crochets lumineux, formes biseautées. Elle n'utilise aucun logo, visuel ni
-police officiels.
+L'interface tient en une seule scène, comme l'ouverture d'un film de space opera : le logo du
+serveur au-dessus d'une planète, et dessous une action à la fois (se connecter, « Jouer », ou la
+progression du lancement). « Jouer » déclenche un saut en hyperespace qui dure le temps de préparer
+le jeu. Le compte, dans la barre de titre, ouvre les paramètres. Hormis le logo, il n'y a aucune
+image : étoiles et planète sont dessinées par
+[`Space.tsx`](src/renderer/src/components/Space.tsx).
 
 - Les couleurs sont des variables CSS en tête de
-  [`src/renderer/src/styles.css`](src/renderer/src/styles.css) (`--holo`, `--gold`, etc.).
-- Police embarquée : **Poppins**, sous licence SIL Open Font License 1.1, via `@fontsource`. Elle
-  fonctionne hors ligne. Pour en changer, modifie les imports de `src/renderer/src/main.tsx` et les
-  variables `--font-display` / `--font-ui`.
+  [`src/renderer/src/styles.css`](src/renderer/src/styles.css) (`--gold`, `--sky`, `--saber`, etc.).
+  `--gold` reprend l'or du logo.
+- Le logo est animé par [`ServerLogo.tsx`](src/renderer/src/components/ServerLogo.tsx) : un reflet
+  balaie le métal, les zones incandescentes respirent, des braises s'en détachent, et le tout
+  s'attise pendant le saut en hyperespace. Il se compose de trois calques dans
+  `src/renderer/src/assets/` : `logo.webp` (le logo détouré), `logo-heat.webp` (l'incandescence) et
+  `logo-mask.webp` (la silhouette du métal, qui borne le reflet).
+- Pour changer de logo, pars d'une image sur fond blanc et régénère les trois calques :
+
+  ```bash
+  pip install numpy scipy pillow opencv-python
+  python tools/prepare-logo.py chemin/vers/logo.webp
+  ```
+
+  Le script est réglé pour ce logo-ci (métal doré, lueurs rouges, barre argentée) : avec un autre
+  visuel, vérifie le détourage. Si les proportions changent, ajuste `aspect-ratio` de `.logo` dans
+  `styles.css` et les foyers des braises (`spawnPoint`) dans `ServerLogo.tsx`.
+- Police embarquée : **Archivo** (variable en graisse et en largeur), sous licence SIL Open Font
+  License 1.1, via `@fontsource-variable`. Elle fonctionne hors ligne. Pour en changer, modifie
+  l'import de `src/renderer/src/main.tsx` et la variable `--font`.
 
 ## Compte Microsoft
 

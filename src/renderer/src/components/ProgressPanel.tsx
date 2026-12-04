@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react'
 import type { ProgressEvent } from '../../../shared/types'
 import { formatBytes } from '../format'
 
+/** Préparation du jeu : l'étape en cours et une barre fine, à la place du bouton « Jouer ». */
 export function ProgressPanel({ progress }: { progress: ProgressEvent | null }) {
   const total = progress?.total ?? 0
   const current = Math.min(progress?.current ?? 0, total)
@@ -9,23 +11,14 @@ export function ProgressPanel({ progress }: { progress: ProgressEvent | null }) 
     percent === null
       ? null
       : progress?.unit === 'bytes'
-        ? `${formatBytes(current)} / ${formatBytes(total)}`
-        : `${current} / ${total}`
+        ? `${formatBytes(current)} sur ${formatBytes(total)}`
+        : `${current} sur ${total}`
 
   return (
     <div className="progress" aria-live="polite">
       <div className="progress-head">
-        {progress && (
-          <span className="progress-step">
-            Étape {progress.step}/{progress.totalSteps}
-          </span>
-        )}
         <span className="progress-label">{progress?.label ?? 'Préparation…'}</span>
-        {detail && (
-          <span className="progress-value">
-            {detail} · {Math.floor(percent ?? 0)} %
-          </span>
-        )}
+        {percent !== null && <span className="progress-percent">{Math.floor(percent)} %</span>}
       </div>
       <div
         className="progress-track"
@@ -35,9 +28,13 @@ export function ProgressPanel({ progress }: { progress: ProgressEvent | null }) 
         aria-valuenow={percent === null ? undefined : Math.floor(percent)}
       >
         <div
-          className={percent === null ? 'progress-fill progress-fill-indeterminate' : 'progress-fill'}
-          style={percent === null ? undefined : { width: `${percent}%` }}
+          className={percent === null ? 'progress-fill progress-fill-unknown' : 'progress-fill'}
+          style={percent === null ? undefined : ({ '--level': `${percent}%` } as CSSProperties)}
         />
+      </div>
+      <div className="progress-foot">
+        <span>{progress && `Étape ${progress.step} sur ${progress.totalSteps}`}</span>
+        {detail && <span>{detail}</span>}
       </div>
     </div>
   )

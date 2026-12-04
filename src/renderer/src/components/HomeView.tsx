@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type {
   AccountInfo,
   GameStateEvent,
@@ -10,14 +11,15 @@ import type {
 import { errorCodeOf, errorText, launcher } from '../api'
 import { IconPlay, IconSettings } from './Icons'
 import { ProgressPanel } from './ProgressPanel'
-import { ServerStatusBadge } from './ServerStatusBadge'
-import { ServerTitle } from './ServerTitle'
 import { SettingsDialog } from './SettingsDialog'
+import { TITLEBAR_TOOLS_ID } from './TitleBar'
 
 interface Props {
   info: LauncherInfo
   account: AccountInfo
   onInfoChange: (info: LauncherInfo) => void
+  /** Prévient la scène que le jeu se prépare (saut en hyperespace). */
+  onPreparingChange: (preparing: boolean) => void
   onLogout: () => void
   onSessionExpired: (message: string) => void
 }
@@ -37,13 +39,41 @@ function Avatar({ account }: { account: AccountInfo }) {
   )
 }
 
-export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpired }: Props) {
+/** État du serveur, en une ligne. `undefined` : recherche en cours ; `null` : aucun serveur configuré. */
+function ServerLine({ status }: { status: ServerStatus | null | undefined }) {
+  if (status === null) return <p className="action-line" />
+  if (status === undefined) {
+    return (
+      <p className="action-line">
+        <span className="status-dot" /> Recherche du serveur…
+      </p>
+    )
+  }
+  if (!status.online) {
+    return (
+      <p className="action-line status-offline">
+        <span className="status-dot" /> Serveur hors ligne
+      </p>
+    )
+  }
+  const players = status.playersOnline ?? 0
+  return (
+    <p className="action-line status-online">
+      <span className="status-dot" />
+      {players === 0 ? 'Serveur en ligne' : `${players} joueur${players > 1 ? 's' : ''} en ligne`}
+    </p>
+  )
+}
+
+/** Accueil : « Jouer » et l'état du serveur, ou la progression pendant que le jeu se prépare. */
+export function HomeView({ info, account, onInfoChange, onPreparingChange, onLogout, onSessionExpired }: Props) {
   const [server, setServer] = useState<ServerInfo | null>(null)
   const [status, setStatus] = useState<ServerStatus | null | undefined>(undefined)
   const [game, setGame] = useState<GameStateEvent>({ state: 'idle' })
   const [progress, setProgress] = useState<ProgressEvent | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [tools] = useState(() => document.getElementById(TITLEBAR_TOOLS_ID))
 
   const refreshServer = useCallback(() => {
     launcher
@@ -86,6 +116,14 @@ export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpir
     }
   }, [server?.address])
 
+  const busy = game.state !== 'idle'
+  const preparing = game.state === 'preparing'
+
+  useEffect(() => {
+    onPreparingChange(preparing)
+    return () => onPreparingChange(false)
+  }, [preparing, onPreparingChange])
+
   async function play(repair = false) {
     setError(null)
     setProgress(null)
@@ -103,82 +141,61 @@ export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpir
     onLogout()
   }
 
-  const busy = game.state !== 'idle'
-
   return (
-    <div className="home">
-      <section className="hero">
-        <p className="eyebrow">Serveur Minecraft</p>
-        <ServerTitle className="hero-title" name={server?.name ?? info.name} />
-        <ServerStatusBadge status={status} />
-        {status?.motd && <p className="hero-motd">{status.motd}</p>}
-        <div className="tags">
-          <span className="tag">Minecraft {server?.minecraft ?? '—'}</span>
-          <span className="tag">NeoForge {server?.neoforge ?? '—'}</span>
-          {server?.address && <span className="tag tag-muted">{server.address}</span>}
-        </div>
-      </section>
-
-      <footer className="dock">
-        <div className="account">
-          <Avatar account={account} />
-          <div className="account-text">
+    <>
+      {tools &&
+        createPortal(
+          <button
+            type="button"
+            className="account"
+            title="Paramètres"
+            aria-label={`Paramètres (connecté : ${account.name})`}
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Avatar account={account} />
             <span className="account-name">{account.name}</span>
-            <span className="account-type">
-              {account.type === 'microsoft' ? 'Compte Microsoft' : 'Hors-ligne (dev)'}
-            </span>
-          </div>
-        </div>
+            <IconSettings width={15} height={15} />
+          </button>,
+          tools
+        )}
 
-        <div className="dock-center">
-          {game.state === 'preparing' ? (
-            <ProgressPanel progress={progress} />
-          ) : game.state === 'running' ? (
-            <p className="dock-message">Le jeu est lancé. Bon jeu !</p>
-          ) : error ? (
-            <div className="alert alert-error dock-alert" role="alert">
-              <span>{error}</span>
-              <button type="button" className="link-button" onClick={() => void launcher.openLogsDirectory()}>
-                Ouvrir les logs
-              </button>
-            </div>
-          ) : (
-            <p className="dock-message">
-              Les mods et la configuration du serveur sont synchronisés automatiquement à chaque lancement.
-            </p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Paramètres"
-          title="Paramètres"
-          onClick={() => setSettingsOpen(true)}
-        >
-          <IconSettings />
-        </button>
-        {/* Le halo est porté par le conteneur : la découpe biseautée du bouton le rognerait. */}
-        <div className="play-glow">
-          <button type="button" className="play-button" disabled={busy} onClick={() => void play()}>
-            {game.state === 'preparing' ? (
-              <>
-                <span className="spinner spinner-dark" /> Préparation
-              </>
-            ) : game.state === 'running' ? (
-              'En jeu'
+      <div className="action">
+        {preparing ? (
+          <ProgressPanel progress={progress} />
+        ) : (
+          <>
+            <button type="button" className="play" disabled={busy} onClick={() => void play()}>
+              {game.state === 'running' ? (
+                'En jeu'
+              ) : (
+                <>
+                  <IconPlay width={19} height={19} /> Jouer
+                </>
+              )}
+            </button>
+            {game.state === 'running' ? (
+              <p className="action-line">Le jeu est lancé. Bon jeu !</p>
+            ) : error ? (
+              <div className="action-line action-error" role="alert">
+                <span className="action-error-text" title={error}>
+                  {error}
+                </span>
+                <button type="button" className="link-button" onClick={() => void launcher.openLogsDirectory()}>
+                  Ouvrir les logs
+                </button>
+              </div>
             ) : (
-              <>
-                <IconPlay /> Jouer
-              </>
+              <ServerLine status={status} />
             )}
-          </button>
-        </div>
-      </footer>
+          </>
+        )}
+      </div>
 
       {settingsOpen && (
         <SettingsDialog
           info={info}
+          account={account}
+          server={server}
           busy={busy}
           onInfoChange={onInfoChange}
           onClose={() => setSettingsOpen(false)}
@@ -189,6 +206,6 @@ export function HomeView({ info, account, onInfoChange, onLogout, onSessionExpir
           onLogout={() => void logout()}
         />
       )}
-    </div>
+    </>
   )
 }

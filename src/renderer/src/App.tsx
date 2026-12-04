@@ -3,21 +3,10 @@ import type { AccountInfo, LauncherInfo } from '../../shared/types'
 import { errorText, launcher } from './api'
 import { HomeView } from './components/HomeView'
 import { LoginView } from './components/LoginView'
+import { ServerLogo } from './components/ServerLogo'
+import { Space } from './components/Space'
 import { TitleBar } from './components/TitleBar'
 import { UpdateBanner } from './components/UpdateBanner'
-
-/** Décor spatial : nébuleuse, étoiles, planète et anneau, lignes de balayage holographiques. */
-function Backdrop() {
-  return (
-    <div className="backdrop" aria-hidden="true">
-      <div className="backdrop-stars" />
-      <div className="backdrop-stars backdrop-stars-far" />
-      <div className="backdrop-planet" />
-      <div className="backdrop-ring" />
-      <div className="backdrop-scanlines" />
-    </div>
-  )
-}
 
 export function App() {
   const [info, setInfo] = useState<LauncherInfo | null>(null)
@@ -25,6 +14,8 @@ export function App() {
   const [account, setAccount] = useState<AccountInfo | null | undefined>(undefined)
   const [notice, setNotice] = useState<string | null>(null)
   const [fatal, setFatal] = useState<string | null>(null)
+  /** Le jeu se prépare : saut en hyperespace. */
+  const [preparing, setPreparing] = useState(false)
 
   useEffect(() => {
     Promise.all([launcher.getInfo(), launcher.getAccount()])
@@ -39,45 +30,52 @@ export function App() {
   if (fatal) {
     content = (
       <div className="centered">
-        <p className="alert alert-error">{fatal}</p>
+        <p className="alert" role="alert">
+          {fatal}
+        </p>
       </div>
     )
   } else if (!info || account === undefined) {
     content = (
       <div className="centered">
-        <span className="spinner" />
+        <span className="spinner spinner-large" />
       </div>
     )
-  } else if (account) {
-    content = (
-      <HomeView
-        info={info}
-        account={account}
-        onInfoChange={setInfo}
-        onLogout={() => setAccount(null)}
-        onSessionExpired={(message) => {
-          setNotice(message)
-          setAccount(null)
-        }}
-      />
-    )
   } else {
+    // Une seule scène : le décor et le logo restent en place, seule l'action change.
     content = (
-      <LoginView
-        info={info}
-        notice={notice}
-        onLogin={(next) => {
-          setNotice(null)
-          setAccount(next)
-        }}
-      />
+      <div className="stage">
+        <Space jumping={preparing} />
+        <ServerLogo name={info.name} stoked={preparing} />
+        {account ? (
+          <HomeView
+            info={info}
+            account={account}
+            onInfoChange={setInfo}
+            onPreparingChange={setPreparing}
+            onLogout={() => setAccount(null)}
+            onSessionExpired={(message) => {
+              setNotice(message)
+              setAccount(null)
+            }}
+          />
+        ) : (
+          <LoginView
+            info={info}
+            notice={notice}
+            onLogin={(next) => {
+              setNotice(null)
+              setAccount(next)
+            }}
+          />
+        )}
+      </div>
     )
   }
 
   return (
     <div className="app">
-      <Backdrop />
-      <TitleBar title={info?.name ?? ''} />
+      <TitleBar name={info?.shortName ?? ''} />
       <main className="app-body">
         {/* Dans le même plan que les fenêtres : leur voile le recouvre. */}
         <UpdateBanner />
